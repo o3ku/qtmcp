@@ -32,12 +32,15 @@ def wait_widget(object_name, timeout=20.0):
 def windows(timeout=15.0):
     """The port opens before the first window exists — poll until one does."""
     end = time.time() + timeout
+    last = None
     while time.time() < end:
-        win = (mcp.call("qt_list_windows") or {}).get("windows") or []
+        r = mcp.call("qt_list_windows")
+        last = r
+        win = (r or {}).get("windows") if isinstance(r, dict) else None
         if win:
             return win
         time.sleep(0.3)
-    raise SystemExit("no top-level window appeared")
+    raise SystemExit(f"no top-level window appeared; last qt_list_windows = {last!r}")
 
 
 def main():
