@@ -29,7 +29,7 @@ the same debug/release flavour** as the target exe. Everything below is built ar
 - Use for: acceptance checks that need the real process (login flow, page tree, property panel,
   context menus, modal dialogs), reproducing a UI bug while reading the app's own log, driving
   a dialog the user describes but you cannot see (model without vision).
-- Do **not** use for static code review (use `qt-cpp-review`), for pixel-level visual checks
+- Do **not** use for static code review (this is a runtime probe; static review needs a separate skill, if installed), for pixel-level visual checks
   (the probe returns screenshots but a text-only model cannot read them), or to leave the
   probe installed in anything that gets packaged.
 
