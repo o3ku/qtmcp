@@ -107,6 +107,9 @@ def cmd_run(a):
     env["QT_QPA_GENERIC_PLUGINS"] = "qtmcp"
     env["QT_MCP_PROBE"] = "1"
     env["QT_MCP_PORT"] = str(a.port)
+    sf = Path(mcp_client.SESSION_FILE)          # new process => new MCP session; drop the cached id
+    if sf.exists():
+        sf.unlink()
     out = open(HERE.parent / "last-run.log", "w", encoding="utf-8")
     p = subprocess.Popen([str(exe)] + (a.args or []), cwd=str(exe.parent), env=env, stdout=out, stderr=subprocess.STDOUT)
     (HERE.parent / "last-run.pid").write_text(str(p.pid))

@@ -4,6 +4,7 @@ usage: python mcp.py list
 Env: QT_MCP_URL (default http://127.0.0.1:9142/mcp)
 """
 import json, sys, os, io, urllib.request, urllib.error
+from pathlib import Path
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 URL = os.environ.get("QT_MCP_URL", "http://127.0.0.1:9142/mcp")  # scripts/qtmcp.py overrides per --port
@@ -65,7 +66,13 @@ def rpc(method, params=None, _id=2):
     body = {"jsonrpc": "2.0", "id": _id, "method": method}
     if params is not None:
         body["params"] = params
-    return post(body, session())[1]
+    sid = session()
+    _, data = post(body, sid)
+    if isinstance(data, dict) and "Missing or invalid Mcp-Session-Id" in json.dumps(data.get("error", "")):
+        # the app was restarted under us: the cached session id is dead, initialise again
+        Path(SESSION_FILE).unlink(missing_ok=True)
+        _, data = post(body, session())
+    return data
 
 
 def call(tool, args=None):
